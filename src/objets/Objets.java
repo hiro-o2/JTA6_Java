@@ -25,7 +25,7 @@ public class Objets {
         this.prix = prix;
     
     }
-
+    
     public String toString() {
         return "Nom: " + nom + ", Prix: " + prix;
     }
