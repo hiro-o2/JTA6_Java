@@ -1,5 +1,7 @@
-package JTA6_Java.src.personnages;
-
+package personnages;
+import java.util.ArrayList;
+import java.util.List;
+import objets.*;
 public abstract class Personnages {
     String nom;
     int points_de_vie;
@@ -11,21 +13,24 @@ public abstract class Personnages {
     double argent;
     String categorie;
     Protection protection;
-    Inventaire inventaire;
-    
-    
-    public Personnages(String nom, int points_de_vie, Arme arme, int attaque, int defense, int niveau, int experience, double argent, String categorie, Protection protection, Inventaire inventaire){
+    private final List<Objets> inventaire;
+
+    public Personnages(String nom, int points_de_vie, Arme arme, int attaque, int defense, int niveau, int experience, double argent, String categorie, Protection protection, List<Objets> inventaire){
         this.nom = nom;
         this.points_de_vie = points_de_vie;
         this.arme = arme;
-        this.attaque = attaque;
-        this.defense = defense;
+        this.points_attaque = attaque;
+        this.points_defense = defense;
         this.niveau = niveau;
         this.experience = experience;
         this.argent = argent;
         this.categorie = categorie;
         this.protection = protection;
-        this.inventaire =inventaire;
+        this.inventaire = new ArrayList<>(inventaire);
+    }
+
+    public List<Objets> getInventaire() {
+        return inventaire;
     }
 
     public void attaquer(Personnages cible) {
@@ -51,14 +56,14 @@ public abstract class Personnages {
     public int subirDegat(Personnages personnage){
         int r = personnage.protection.getResistance();
         if (r > 0){
-            personnage.protection.resistance -= 1;
-            return personnage.protection.niveau;
+            personnage.protection.setResistance(r - 1);
+            return personnage.protection.getNiveau();
         }
         return 0;
     }
 
     public void seSoigner(Soins soin){
-        this.points_de_vie += this.soin.points_soin;
+        this.points_de_vie += soin.getSoin();
     }
 
     public void equiperArme(Arme arme){
