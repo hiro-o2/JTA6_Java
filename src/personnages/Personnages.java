@@ -101,5 +101,8 @@ public abstract class Personnages {
     public int getExperience(){
         return this.experience;
     }
+    public double getArgent(){
+        return this.argent;
+    }
 
 }
