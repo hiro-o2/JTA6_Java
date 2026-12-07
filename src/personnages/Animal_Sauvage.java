@@ -41,7 +41,7 @@ public class Animal_Sauvage {
     public void subirDegat(int degats) {
         this.points_de_vite -= degats;
     }
-     
+    @Override 
     public String toString() {
         return "Espece: " + espece + ", Points de vie: " + points_de_vite + ", Degats: " + degats;
     }
