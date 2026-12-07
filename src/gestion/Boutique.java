@@ -1,7 +1,7 @@
 package gestion;
-import personnages.Personnages;
-import objets.Objets;
 import java.util.List;
+import objets.Objets;
+import personnages.Personnage_Joueur;
 public class Boutique {
     private List<Objets> objetsDisponibles; // Liste des objets disponibles à la vente
     private String nom; // Nom de la boutique
@@ -15,12 +15,14 @@ public class Boutique {
         return objetsDisponibles;
     }
 
-    public void acheterObjet(Personnages personnage, Objets objet) {
+    public void acheterObjet(Personnage_Joueur personnage, Objets objet) {
         if (objetsDisponibles.contains(objet)) {
-            if (personnage.argent >= objet.getPrix()) {
-                personnage.argent -= objet.getPrix();
+            double solde = personnage.getArgent();
+            double prix = objet.getPrix();
+            if (solde >= prix) {
+                personnage.depenserArgent(prix);
                 personnage.getInventaire().add(objet);
-                System.out.println(personnage.nom + " a acheté " + objet.getNom() + " pour " + objet.getPrix() + " pièces d'or.");
+                System.out.println(personnage.nom + " a acheté " + objet.getNom() + " pour " + prix + " pièces d'or.");
             } else {
                 System.out.println(personnage.nom + " n'a pas assez d'argent pour acheter " + objet.getNom() + ".");
             }
@@ -41,7 +43,7 @@ public class Boutique {
         this.objetsDisponibles = objetsDisponibles;
     }
     
-
+    @Override 
     public String toString() {
         StringBuilder sb = new StringBuilder();
         sb.append("Boutique: ").append(nom).append("\n");
