@@ -32,4 +32,24 @@ public class Boutique {
     public String getNom() {
         return nom;
     }
+
+    public void setNom(String nom) {
+        this.nom = nom;
+    }
+
+    public void setObjetsDisponibles(List<Objets> objetsDisponibles) {
+        this.objetsDisponibles = objetsDisponibles;
+    }
+    
+
+    public String toString() {
+        StringBuilder sb = new StringBuilder();
+        sb.append("Boutique: ").append(nom).append("\n");
+        sb.append("Objets disponibles:\n");
+        for (Objets objet : objetsDisponibles) {
+            sb.append(objet.toString()).append("\n");
+        }
+        return sb.toString();
+    }
+    
 }
