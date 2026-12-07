@@ -11,11 +11,6 @@ public class Personnage_Joueur extends Personnages{
         this.point_defense = point_defense;
         this.point_xp = point_xp;
     }
-    public void gagnerXP(int xp){
-        if (xp>0){
-            this.point_xp += xp;
-        }
-    }
     public void setArgent(double valeur){
         this.argent = valeur;
     }
