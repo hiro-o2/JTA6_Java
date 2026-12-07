@@ -57,4 +57,8 @@ public class Personnage_Joueur extends Personnages{
             this.point_xp += valeur;
         }
     }
+    @Override 
+    public String toString(){
+        return super.toString()+", Points d'attaque : "+point_attaque+", Points de défense : "+point_defense+", Points d'xp : "+point_xp;
+    }
 }
