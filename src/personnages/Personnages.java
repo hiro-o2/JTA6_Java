@@ -10,7 +10,7 @@ public abstract class Personnages {
     int points_defense;
     int niveau;
     int experience;
-    double argent;
+    public double argent;
     String categorie;
     Protection protection;
     private final List<Objets> inventaire; // Ajouter un soins, armes, protections avec personnage.getInventaire().add(objet).
@@ -28,11 +28,9 @@ public abstract class Personnages {
         this.protection = protection;
         this.inventaire = new ArrayList<>(inventaire);
     }
-
     public List<Objets> getInventaire() {
         return inventaire;
     }
-
     public void attaquer(Personnages cible) {
         int degat = this.arme.getDegats();
         int niveauProtection = subirDegat(cible);
@@ -52,7 +50,6 @@ public abstract class Personnages {
         } 
         cible.points_de_vie -= degat;
     }
-
     public int subirDegat(Personnages personnage){
         int r = personnage.protection.getResistance();
         if (r > 0){
@@ -61,11 +58,9 @@ public abstract class Personnages {
         }
         return 0;
     }
-
     public void seSoigner(Soins soin){
         this.points_de_vie += soin.getSoin();
     }
-
     public void equiperArme(Arme arme){
         if (this.inventaire.contains(arme)){
             this.arme = arme;
@@ -76,11 +71,39 @@ public abstract class Personnages {
             this.protection = protection;
         }
     }
-
     public boolean estVivant(){
         if (this.points_de_vie > 0){
             return true;
         }
         return false;
     }
+    @Override 
+    public String toString() {
+        return "Nom : "+nom+", Points d'attaque : "+points_attaque+", Points de vie : "+points_de_vie+", Arme :"+arme+", Points de défense : "+points_defense+", Niveau : "+niveau+", XP :"+experience+", Argent : "+argent+", Catégorie : "+categorie+", Protection : "+protection+", Inventaire :"+inventaire;
+    }
+    public String getNom(){
+        return this.nom;
+    }
+    public int getPointsDeVie(){
+        return this.points_de_vie;
+    }
+    public Arme getArme(){
+        return this.arme;
+    }
+    public int getPointsDAttaque(){
+        return this.points_attaque;
+    }
+    public int getPointsDeDefense(){
+        return this.points_defense;
+    }
+    public int getNiveau(){
+        return this.niveau;
+    }
+    public int getExperience(){
+        return this.experience;
+    }
+    public double getArgent(){
+        return this.argent;
+    }
+
 }
