@@ -29,7 +29,7 @@ public abstract class Personnages {
         this.inventaire = new ArrayList<>(inventaire);
     }
     public List<Objets> getInventaire() {
-        return inventaire;
+        return this.inventaire;
     }
     public void attaquer(Personnages cible) {
         int degat = this.arme.getDegats();
@@ -105,5 +105,10 @@ public abstract class Personnages {
     public double getArgent(){
         return this.argent;
     }
-
+    public String getCategorie(){
+        return this.categorie;
+    }
+    public Protection getProtection(){
+        return this.protection;
+    }
 }
