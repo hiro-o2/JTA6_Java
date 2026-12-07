@@ -3,18 +3,17 @@ import java.util.ArrayList;
 import java.util.List;
 import objets.*;
 public abstract class Personnages {
-    String nom;
-    int points_de_vie;
-    Arme arme;
-    int points_attaque;
-    int points_defense;
-    int niveau;
-    int experience;
+    public String nom;
+    public int points_de_vie;
+    public Arme arme;
+    public int points_attaque;
+    public int points_defense;
+    public int niveau;
+    public int experience;
     public double argent;
-    String categorie;
-    Protection protection;
-    private final List<Objets> inventaire; // Ajouter un soins, armes, protections avec personnage.getInventaire().add(objet).
-
+    public String categorie;
+    public Protection protection;
+    public final List<Objets> inventaire; // Ajouter un soins, armes, protections avec personnage.getInventaire().add(objet).
     public Personnages(String nom, int points_de_vie, Arme arme, int attaque, int defense, int niveau, int experience, double argent, String categorie, Protection protection, List<Objets> inventaire){
         this.nom = nom;
         this.points_de_vie = points_de_vie;
