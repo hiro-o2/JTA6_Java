@@ -13,7 +13,7 @@ public abstract class Personnages {
     public double argent;
     public String categorie;
     public Protection protection;
-    public final List<Objets> inventaire; // Ajouter un soins, armes, protections avec personnage.getInventaire().add(objet).
+    public final List<Objets> inventaire;
     public Personnages(String nom, int points_de_vie, Arme arme, int attaque, int defense, int niveau, int experience, double argent, String categorie, Protection protection, List<Objets> inventaire){
         this.nom = nom;
         this.points_de_vie = points_de_vie;
