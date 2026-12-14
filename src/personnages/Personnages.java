@@ -23,7 +23,7 @@ public abstract class Personnages {
         return this.inventaire;
     }
     public void attaquer(Personnages cible) {
-        int degat = this.arme.getDegats();
+        int degat = (this.arme != null) ? this.arme.getDegats() : 1; // 1 = à mains nues
         int niveauProtection = subirDegat(cible);
         if (niveauProtection == 1){
             degat = degat * 5 / 100;
@@ -42,6 +42,9 @@ public abstract class Personnages {
         cible.points_de_vie -= degat;
     }
     public int subirDegat(Personnages personnage){
+        if (personnage.protection == null) {
+            return 0;
+        }
         int r = personnage.protection.getResistance();
         if (r > 0){
             personnage.protection.setResistance(r - 1);
