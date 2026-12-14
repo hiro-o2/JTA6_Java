@@ -13,7 +13,6 @@ import personnages.Personnage_Non_Joueur;
 public class Lieu {
 
     public enum TypeLieu { VOITURE, CACHE, ENNEMIS }
-
     private final String nom;
     private final TypeLieu type;
     private final Vehicule vehicule;                     // renseigné si type == VOITURE
