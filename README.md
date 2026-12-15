@@ -29,9 +29,9 @@ java -cp out Main
 Il faut d'abord lancer le serveur, ensuite les deux clients (un terminal chacun). Le premier client connecté joue Brandon et le deuxième joue Maria :
 
 ```
-java -cp out reseau.Serveur
-java -cp out reseau.Client
-java -cp out reseau.Client
+java -cp out reseau.Serveur port
+java -cp out reseau.Client localhost port
+java -cp out reseau.Client localhost port
 ```
 
 Pour jouer sur deux ordinateurs du même réseau, on lance le serveur sur la machine hôte et les clients se connectent avec son adresse IP (le port par défaut est 5000) :
