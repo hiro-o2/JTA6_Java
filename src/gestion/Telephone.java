@@ -18,26 +18,26 @@ public class Telephone {
         return amazon;
     }
 
-    public void consulterCatalogue() {
-        System.out.println("[Téléphone] Application Amazon");
-        System.out.println(amazon);
+    public void consulterCatalogue(Entree_Sortie io) {
+        io.afficher("[Téléphone] Application Amazon");
+        io.afficher(amazon.toString());
     }
 
     /** Commande un objet du catalogue ; retourne true si la commande est passée. */
-    public boolean commander(Personnage_Joueur acheteur, Objets objet) {
-        boolean ok = amazon.acheterObjet(acheteur, objet);
+    public boolean commander(Personnage_Joueur acheteur, Objets objet, Entree_Sortie io) {
+        boolean ok = amazon.acheterObjet(acheteur, objet, io);
         if (ok) {
-            System.out.println("[Téléphone] Commande livrée : " + objet.getNom() + ".");
+            io.afficher("[Téléphone] Commande livrée : " + objet.getNom() + ".");
         }
         return ok;
     }
 
     /** Commande par numéro d'affichage du catalogue (1 = premier objet). */
-    public boolean commander(Personnage_Joueur acheteur, int numero) {
+    public boolean commander(Personnage_Joueur acheteur, int numero, Entree_Sortie io) {
         if (numero < 1 || numero > amazon.getObjetsDisponibles().size()) {
-            System.out.println("[Téléphone] Numéro d'objet invalide.");
+            io.afficher("[Téléphone] Numéro d'objet invalide.");
             return false;
         }
-        return commander(acheteur, amazon.getObjetsDisponibles().get(numero - 1));
+        return commander(acheteur, amazon.getObjetsDisponibles().get(numero - 1), io);
     }
 }

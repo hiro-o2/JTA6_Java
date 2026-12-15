@@ -18,45 +18,45 @@ public class Boutique {
         return objetsDisponibles;
     }
 
-    /** Achète un objet du catalogue. Retourne true si l'achat a eu lieu. */
-    public boolean acheterObjet(Personnage_Joueur personnage, Objets objet) {
+    /** Achète un objet du catalogue. Les messages sont envoyés à l'acheteur via io. Retourne true si l'achat a eu lieu. */
+    public boolean acheterObjet(Personnage_Joueur personnage, Objets objet, Entree_Sortie io) {
         if (personnage == null || objet == null) {
             return false;
         }
         if (!objetsDisponibles.contains(objet)) {
-            System.out.println(objet.getNom() + " n'est pas disponible dans la boutique.");
+            io.afficher(objet.getNom() + " n'est pas disponible dans la boutique.");
             return false;
         }
         double prix = objet.getPrix();
         if (personnage.getArgent() < prix) {
-            System.out.println(personnage.getNom() + " n'a pas assez d'argent pour acheter " + objet.getNom() + ".");
+            io.afficher(personnage.getNom() + " n'a pas assez d'argent pour acheter " + objet.getNom() + ".");
             return false;
         }
         personnage.depenserArgent(prix);
         personnage.getInventaire().add(objet);
-        System.out.println(personnage.getNom() + " a acheté " + objet.getNom() + " pour " + prix + " $.");
+        io.afficher(personnage.getNom() + " a acheté " + objet.getNom() + " pour " + prix + " $.");
         return true;
     }
 
     /** Achète l'objet situé à l'index donné du catalogue (0 = premier). */
-    public boolean acheterObjet(Personnage_Joueur personnage, int index) {
+    public boolean acheterObjet(Personnage_Joueur personnage, int index, Entree_Sortie io) {
         if (index < 0 || index >= objetsDisponibles.size()) {
-            System.out.println("Numéro d'objet invalide.");
+            io.afficher("Numéro d'objet invalide.");
             return false;
         }
-        return acheterObjet(personnage, objetsDisponibles.get(index));
+        return acheterObjet(personnage, objetsDisponibles.get(index), io);
     }
 
     /** Rachète un objet (notamment de collection) de l'inventaire du joueur à 50 % de sa valeur. */
-    public boolean racheterObjet(Personnage_Joueur personnage, Objets objet) {
+    public boolean racheterObjet(Personnage_Joueur personnage, Objets objet, Entree_Sortie io) {
         if (personnage == null || objet == null || !personnage.getInventaire().contains(objet)) {
-            System.out.println("Cet objet n'est pas dans l'inventaire.");
+            io.afficher("Cet objet n'est pas dans l'inventaire.");
             return false;
         }
         double montant = objet.getPrix() * TAUX_RACHAT;
         personnage.getInventaire().remove(objet);
         personnage.gagnerArgent(montant);
-        System.out.println(personnage.getNom() + " revend " + objet.getNom() + " pour " + montant + " $.");
+        io.afficher(personnage.getNom() + " revend " + objet.getNom() + " pour " + montant + " $.");
         return true;
     }
 

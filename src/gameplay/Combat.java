@@ -2,8 +2,9 @@ package gameplay;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.Random;
-import java.util.Scanner;
+import gestion.Entree_Sortie;
 import objets.Objets;
 import objets.Soins;
 import personnages.Personnage_Joueur;
@@ -31,10 +32,17 @@ public class Combat {
     private final List<Personnage_Non_Joueur> ennemis;
     private final List<Objets> butinPossible;
     private final Random random;
+    private final Entree_Sortie tous;
+    private final Map<Personnage_Joueur, Entree_Sortie> canaux;
     private Personnage_Joueur actif;
 
+    /**
+     * @param tous   canal de diffusion : tout ce qui est affiché ici est vu par tous les joueurs
+     * @param canaux canal propre à chaque personnage : seul son joueur y fait ses choix
+     */
     public Combat(List<Personnage_Joueur> equipe, Personnage_Joueur actif,
-                  List<Personnage_Non_Joueur> ennemis, List<Objets> butinPossible, Random random) {
+                  List<Personnage_Non_Joueur> ennemis, List<Objets> butinPossible, Random random,
+                  Entree_Sortie tous, Map<Personnage_Joueur, Entree_Sortie> canaux) {
         if (equipe == null || equipe.isEmpty()) {
             throw new IllegalArgumentException("L'équipe ne peut pas être vide.");
         }
@@ -43,11 +51,8 @@ public class Combat {
         this.ennemis = ennemis;
         this.butinPossible = (butinPossible != null) ? butinPossible : new ArrayList<>();
         this.random = (random != null) ? random : new Random();
-    }
-
-    public Combat(List<Personnage_Joueur> equipe, Personnage_Joueur actif,
-                  List<Personnage_Non_Joueur> ennemis) {
-        this(equipe, actif, ennemis, null, null);
+        this.tous = tous;
+        this.canaux = canaux;
     }
 
     // ------------------------------------------------------------------
@@ -103,12 +108,12 @@ public class Combat {
                 Soins soin = (Soins) o;
                 actif.seSoigner(soin);
                 actif.getInventaire().remove(o);
-                System.out.println(actif.getNom() + " utilise " + soin.getNom()
+                tous.afficher(actif.getNom() + " utilise " + soin.getNom()
                         + " et récupère " + soin.getSoin() + " PV (PV : " + actif.getPointsDeVie() + ").");
                 return true;
             }
         }
-        System.out.println(actif.getNom() + " n'a aucun médicament.");
+        tous.afficher(actif.getNom() + " n'a aucun médicament.");
         return false;
     }
 
@@ -117,11 +122,11 @@ public class Combat {
         for (Personnage_Joueur p : equipe) {
             if (p != actif && p.estVivant()) {
                 actif = p;
-                System.out.println("Vous passez à " + actif.getNom() + ".");
+                tous.afficher("Vous passez à " + actif.getNom() + ".");
                 return true;
             }
         }
-        System.out.println("Aucun autre personnage disponible.");
+        tous.afficher("Aucun autre personnage disponible.");
         return false;
     }
 
@@ -140,7 +145,7 @@ public class Combat {
             frapper(e, actif, CHANCE_TOUCHER_ENNEMI);
         }
         if (!actif.estVivant()) {
-            System.out.println(actif.getNom() + " est à terre !");
+            tous.afficher(actif.getNom() + " est à terre !");
             changerPersonnage();
         }
     }
@@ -148,7 +153,7 @@ public class Combat {
     /** Une attaque réussit avec une probabilité donnée ; les dégâts viennent de Personnages.attaquer. */
     private void frapper(Personnages attaquant, Personnages cible, double chance) {
         if (random.nextDouble() >= chance) {
-            System.out.println(attaquant.getNom() + " rate son attaque sur " + cible.getNom() + ".");
+            tous.afficher(attaquant.getNom() + " rate son attaque sur " + cible.getNom() + ".");
             return;
         }
         int avant = cible.getPointsDeVie();
@@ -156,7 +161,7 @@ public class Combat {
         if (cible.points_de_vie < 0) {
             cible.points_de_vie = 0;
         }
-        System.out.println(attaquant.getNom() + " touche " + cible.getNom() + " : -"
+        tous.afficher(attaquant.getNom() + " touche " + cible.getNom() + " : -"
                 + (avant - cible.getPointsDeVie()) + " PV (reste " + cible.getPointsDeVie() + ").");
     }
 
@@ -172,7 +177,7 @@ public class Combat {
                 continue;
             }
             receveur.gagnerArgent(e.getArgent());
-            System.out.println(receveur.getNom() + " récupère " + e.getArgent() + " $ sur " + e.getNom() + ".");
+            tous.afficher(receveur.getNom() + " récupère " + e.getArgent() + " $ sur " + e.getNom() + ".");
             for (Personnage_Joueur p : equipe) {
                 if (p.estVivant()) {
                     p.gagnerPointXP(e.getRecompenseXP());
@@ -182,7 +187,7 @@ public class Combat {
             if (!butinPossible.isEmpty() && random.nextDouble() < CHANCE_BUTIN) {
                 Objets objet = butinPossible.get(random.nextInt(butinPossible.size()));
                 receveur.getInventaire().add(objet);
-                System.out.println(e.getNom() + " laisse tomber : " + objet.getNom() + " !");
+                tous.afficher(e.getNom() + " laisse tomber : " + objet.getNom() + " !");
             }
         }
     }
@@ -190,7 +195,7 @@ public class Combat {
     private void monterDeNiveau(Personnage_Joueur p) {
         while (p.getPointXP() >= p.getNiveau() * XP_PAR_NIVEAU && p.getNiveau() < 5) {
             p.niveau++;
-            System.out.println(p.getNom() + " passe au niveau " + p.getNiveau() + " !");
+            tous.afficher(p.getNom() + " passe au niveau " + p.getNiveau() + " !");
         }
     }
 
@@ -207,12 +212,13 @@ public class Combat {
     // Boucle interactive (saisies vérifiées)
     // ------------------------------------------------------------------
 
-    public Resultat lancer(Scanner sc) {
-        System.out.println("=== COMBAT ===");
+    public Resultat lancer() {
+        tous.afficher("=== COMBAT ===");
         while (!estTermine()) {
             afficherEtat();
-            System.out.println("1. Attaquer\n2. Utiliser un médicament\n3. Changer de personnage");
-            int choix = lireEntier(sc, 1, 3);
+            Entree_Sortie canal = canaux.get(actif);
+            canal.afficher("1. Attaquer\n2. Utiliser un médicament\n3. Changer de personnage");
+            int choix = canal.demanderEntier(1, 3);
             boolean tourConsomme = true;
             switch (choix) {
                 case 1: attaquerEnnemi(); break;
@@ -227,37 +233,21 @@ public class Combat {
             }
         }
         if (equipeVivante()) {
-            System.out.println("Victoire !");
+            tous.afficher("Victoire !");
             distribuerRecompenses();
             return Resultat.VICTOIRE;
         }
-        System.out.println("Défaite... Brandon et Maria sont à terre.");
+        tous.afficher("Défaite... Brandon et Maria sont à terre.");
         return Resultat.DEFAITE;
     }
 
     private void afficherEtat() {
-        System.out.println("\n--- " + actif.getNom() + " (PV " + actif.getPointsDeVie() + ") ---");
+        tous.afficher("\n--- Au tour de " + actif.getNom() + " (PV " + actif.getPointsDeVie() + ") ---");
         for (Personnage_Non_Joueur e : ennemis) {
             if (e.estVivant()) {
-                System.out.println("  Ennemi : " + e.getNom() + " [" + e.getCategorie()
+                tous.afficher("  Ennemi : " + e.getNom() + " [" + e.getCategorie()
                         + "] PV " + e.getPointsDeVie());
             }
-        }
-    }
-
-    private int lireEntier(Scanner sc, int min, int max) {
-        while (true) {
-            System.out.print("> ");
-            String ligne = sc.nextLine().trim();
-            try {
-                int n = Integer.parseInt(ligne);
-                if (n >= min && n <= max) {
-                    return n;
-                }
-            } catch (NumberFormatException ignore) {
-                // retombe sur le message d'erreur
-            }
-            System.out.println("Saisie invalide : entrez un nombre entre " + min + " et " + max + ".");
         }
     }
 }

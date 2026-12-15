@@ -2,8 +2,9 @@ package gameplay;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.Random;
-import java.util.Scanner;
+import gestion.Entree_Sortie;
 import objets.Arme;
 import objets.Objets;
 import objets.Protection;
@@ -97,34 +98,36 @@ public class Exploration {
      * Se déplace vers un nouveau lieu et le résout.
      * @return false si le déplacement est impossible ou si l'équipe est vaincue, true sinon.
      */
-    public boolean seDeplacer(Personnage_Joueur actif, Scanner sc) {
+    public boolean seDeplacer(Personnage_Joueur actif, Entree_Sortie tous,
+                              Map<Personnage_Joueur, Entree_Sortie> canaux) {
         if (!peutSeDeplacer()) {
-            System.out.println("Vous avez besoin d'un véhicule pour vous déplacer.");
+            tous.afficher("Vous avez besoin d'un véhicule pour vous déplacer.");
             return true;
         }
         Lieu lieu = genererLieu();
-        System.out.println("Vous arrivez : " + lieu);
-        return resoudre(lieu, actif, sc);
+        tous.afficher("Vous arrivez : " + lieu);
+        return resoudre(lieu, actif, tous, canaux);
     }
 
     /** Résout l'événement du lieu. Retourne false uniquement en cas de défaite au combat. */
-    public boolean resoudre(Lieu lieu, Personnage_Joueur actif, Scanner sc) {
+    public boolean resoudre(Lieu lieu, Personnage_Joueur actif, Entree_Sortie tous,
+                            Map<Personnage_Joueur, Entree_Sortie> canaux) {
         Personnage_Joueur receveur = (actif != null) ? actif : equipe.get(0);
         switch (lieu.getType()) {
             case VOITURE:
                 receveur.getInventaire().add(lieu.getVehicule());
-                System.out.println(receveur.getNom() + " récupère : " + lieu.getVehicule().getNom() + ".");
+                tous.afficher(receveur.getNom() + " récupère : " + lieu.getVehicule().getNom() + ".");
                 return true;
             case CACHE:
                 for (Objets o : lieu.getObjets()) {
                     receveur.getInventaire().add(o);
-                    System.out.println(receveur.getNom() + " trouve : " + o.getNom() + ".");
+                    tous.afficher(receveur.getNom() + " trouve : " + o.getNom() + ".");
                 }
                 lieu.getObjets().clear();
                 return true;
             default:
-                Combat combat = new Combat(equipe, receveur, lieu.getEnnemis(), butinPossible, random);
-                return combat.lancer(sc) == Combat.Resultat.VICTOIRE;
+                Combat combat = new Combat(equipe, receveur, lieu.getEnnemis(), butinPossible, random, tous, canaux);
+                return combat.lancer() == Combat.Resultat.VICTOIRE;
         }
     }
 }
